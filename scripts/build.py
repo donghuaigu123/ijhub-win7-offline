@@ -54,7 +54,7 @@ def verify(arch, zip_path):
     expected = None
     for line in sums.read_text(encoding="utf-8").splitlines():
         parts = line.split()
-        if len(parts) >= 2 and parts[1].strip() == name:
+        if len(parts) >= 2 and parts[1].strip().lstrip("*") == name:
             expected = parts[0].strip()
             break
     if not expected:
