@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ijhub 离线课堂 · 使用说明</title>
+<link rel="icon" type="image/png" href="shared/new-icon.png">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+  .offline-wrap { max-width: 860px; margin: 32px auto 80px; padding: 0 22px; line-height: 1.8; }
+  .offline-wrap h1 { text-align: center; margin-bottom: 8px; }
+  .offline-lead { text-align: center; color: #64748b; margin-bottom: 30px; }
+  .offline-card { background: #fff; border: 1px solid #e8eef5; border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(15, 23, 42, .04); }
+  .offline-card h2 { font-size: 20px; margin-top: 0; color: #1e293b; }
+  .offline-card p, .offline-card li { color: #475569; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+  .back { display: inline-block; margin: 18px 22px; color: #3498db; text-decoration: none; font-weight: bold; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 返回主页</a>
+<div class="offline-wrap">
+  <h1>ijhub 离线课堂</h1>
+  <p class="offline-lead">初中全科动态交互实验室 · Windows 7 兼容纯本地版</p>
+
+  <div class="offline-card">
+    <h2>运行要求</h2>
+    <ul>
+      <li>Windows 7 SP1 / 8 / 8.1（32 位或 64 位），或 Windows 10/11。</li>
+      <li>请按系统位数选择对应压缩包：<code>-x64</code> 用于 64 位系统，<code>-ia32</code> 用于 32 位系统。</li>
+      <li>无需安装 .NET Framework、Java、Python 或其他运行环境；解压即用。</li>
+      <li>基于 Electron 22.3.27（Chromium 108）封装，这是官方最后一个支持 Win7/8/8.1 的主版本。</li>
+    </ul>
+  </div>
+
+  <div class="offline-card">
+    <h2>完全离线</h2>
+    <p>所有实验、题库、图片与脚本都已打包进程序。应用内已阻断一切远程请求，断网状态下可正常使用全部 50+ 个交互实验与习题。原站依赖云端接口的学习记录“导出/导入”功能，已改为在本地完成同算法的加密与校验，不上传任何数据。</p>
+  </div>
+
+  <div class="offline-card">
+    <h2>数据保存在哪里</h2>
+    <p>默认情况下，做题记录、主题偏好等保存在系统用户目录 <code>%APPDATA%\ijhub-win7-offline</code>。如果希望把数据跟着程序一起放在 U 盘里，可在 exe 同目录新建一个空的 <code>portable-mode.txt</code> 文件，重启后数据会写入程序目录下的 <code>user-data</code> 文件夹。</p>
+    <p>建议定期在首页使用“导出记录”生成备份文件；换电脑时用“导入记录”恢复即可。</p>
+  </div>
+
+  <div class="offline-card">
+    <h2>外部链接</h2>
+    <p>原站的部分链接（GitHub、网盘、在线反馈等）需要联网。点击时会弹出确认框，确认后仅调用系统默认浏览器打开，应用本身不会访问网络。</p>
+  </div>
+
+  <div class="offline-card">
+    <h2>老电脑启动异常怎么办</h2>
+    <p>少数老显卡驱动可能与 Chromium 的硬件加速冲突。请在 exe 同目录新建 <code>disable-gpu.txt</code>（内容任意）后重启，或直接用命令行 <code>ijhub.exe --disable-gpu</code> 启动，即可切换到软件渲染模式。</p>
+  </div>
+
+  <div class="offline-card">
+    <h2>版权与致谢</h2>
+    <p>本站内容与交互实验原作者：<a href="https://github.com/zhangzhangfish1127/ijhub" target="_blank">zhangzhangfish1127</a>。本离线版仅做桌面封装与离线适配，原站内容版权归原作者所有，详见项目根目录的 THIRD_PARTY_NOTICES.md。</p>
+  </div>
+</div>
+</body>
+</html>

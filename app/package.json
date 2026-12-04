@@ -1,0 +1,9 @@
+{
+  "name": "ijhub-win7-offline",
+  "productName": "ijhub 离线课堂",
+  "version": "1.0.0",
+  "description": "ijhub 初中全科动态交互实验室的 Windows 7 纯本地化桌面版",
+  "main": "main.js",
+  "author": "Unofficial offline build by donghuaigu123; original site by zhangzhangfish1127",
+  "license": "SEE LICENSE IN THIRD_PARTY_NOTICES.md"
+}

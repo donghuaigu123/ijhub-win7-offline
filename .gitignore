@@ -1,0 +1,9 @@
+build/cache/
+build/runtime-*/
+build/ijhub-offline-win7-*/
+build/*.log
+*.zip
+user-data/
+__pycache__/
+*.pyc
+.DS_Store
