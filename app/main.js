@@ -96,41 +96,70 @@ function installOfflineGuards() {
   ses.webRequest.onHeadersReceived(
     { urls: [`${SCHEME}://*/*`] },
     (details, callback) => {
-      const csp = [
-        "default-src 'self' ijhub: data: blob:",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' ijhub: blob:",
-        "style-src 'self' 'unsafe-inline' ijhub:",
-        "img-src 'self' ijhub: data: blob:",
-        "font-src 'self' ijhub: data:",
-        "connect-src 'self' ijhub:",
-        "media-src 'self' ijhub: data: blob:",
-        "frame-src 'self' ijhub:",
-        "object-src 'none'",
-        "base-uri 'self'"
-      ].join('; ');
-      const headers = (details.responseHeaders || []).filter(
-        (h) => h.name.toLowerCase() !== 'content-security-policy'
-      );
-      headers.push({ name: 'Content-Security-Policy', value: csp });
-      callback({ responseHeaders: headers });
+      // Electron 的 responseHeaders 是「{ 名称: [值] }」对象，不是数组。
+      // 这里同时兼容对象与数组两种形态，并加 try/catch，避免任何异常导致主进程退出。
+      try {
+        const csp = [
+          "default-src 'self' ijhub: data: blob:",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' ijhub: blob:",
+          "style-src 'self' 'unsafe-inline' ijhub:",
+          "img-src 'self' ijhub: data: blob:",
+          "font-src 'self' ijhub: data:",
+          "connect-src 'self' ijhub:",
+          "media-src 'self' ijhub: data: blob:",
+          "frame-src 'self' ijhub:",
+          "object-src 'none'",
+          "base-uri 'self'"
+        ].join('; ');
+
+        const headers = {};
+        const raw = details.responseHeaders;
+        if (raw && typeof raw === 'object') {
+          if (Array.isArray(raw)) {
+            raw.forEach(function (h) {
+              if (h && h.name) headers[h.name] = [String(h.value)];
+            });
+          } else {
+            Object.keys(raw).forEach(function (k) {
+              const v = raw[k];
+              headers[k] = Array.isArray(v) ? v.slice() : [String(v)];
+            });
+          }
+        }
+        Object.keys(headers).forEach(function (k) {
+          if (k.toLowerCase() === 'content-security-policy') delete headers[k];
+        });
+        headers['Content-Security-Policy'] = [csp];
+        callback({ responseHeaders: headers });
+      } catch (e) {
+        console.warn('设置 CSP 失败，已跳过：', e.message);
+        callback({});
+      }
     }
   );
 }
 
 function askOpenExternal(url) {
   if (!/^https?:\/\//i.test(url)) return;
-  const win = BrowserWindow.getFocusedWindow() || mainWindow;
-  dialog.showMessageBox(win, {
-    type: 'question',
-    buttons: ['用系统浏览器打开', '取消'],
-    defaultId: 1,
-    cancelId: 1,
-    title: '外部链接',
-    message: '该链接需要联网，是否使用系统浏览器打开？',
-    detail: url
-  }).then((result) => {
-    if (result.response === 0) shell.openExternal(url);
-  }).catch(() => {});
+  try {
+    const win = BrowserWindow.getFocusedWindow() || mainWindow;
+    const promise = dialog.showMessageBox(win, {
+      type: 'question',
+      buttons: ['用系统浏览器打开', '取消'],
+      defaultId: 1,
+      cancelId: 1,
+      title: '外部链接',
+      message: '该链接需要联网，是否使用系统浏览器打开？',
+      detail: url
+    });
+    if (promise && typeof promise.then === 'function') {
+      promise.then((result) => {
+        if (result && result.response === 0) shell.openExternal(url);
+      }).catch(() => {});
+    }
+  } catch (e) {
+    console.warn('打开外部链接失败：', e.message);
+  }
 }
 
 function installLinkGuards() {
@@ -203,9 +232,21 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      // Windows 7 上没有新版 AppContainer 沙箱，关闭 sandbox 以避免老系统渲染进程启动失败。
+      // 应用本身不加载任何远程内容，配合 contextIsolation 与网络拦截已足够安全。
+      sandbox: false,
       webSecurity: true
     }
+  });
+
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+    console.error('页面加载失败：', errorCode, errorDescription, validatedURL);
+    dialog.showMessageBox(mainWindow, {
+      type: 'error',
+      title: '页面加载失败',
+      message: '本地页面加载失败，请尝试重新启动程序。',
+      detail: `${errorDescription} (${errorCode})\n${validatedURL}`
+    }).catch(() => {});
   });
 
   mainWindow.loadURL(HOME_URL);
@@ -228,11 +269,22 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    registerLocalProtocol();
-    installOfflineGuards();
-    installLinkGuards();
-    buildMenu();
-    createWindow();
+    try {
+      registerLocalProtocol();
+      installOfflineGuards();
+      installLinkGuards();
+      buildMenu();
+      createWindow();
+    } catch (e) {
+      console.error('初始化失败：', e);
+      dialog.showMessageBox({
+        type: 'error',
+        title: '启动失败',
+        message: 'ijhub 离线课堂初始化失败，请重新启动。',
+        detail: String(e && e.stack ? e.stack : e)
+      }).catch(() => {});
+      app.quit();
+    }
   });
 
   app.on('window-all-closed', () => {
